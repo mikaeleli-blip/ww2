@@ -2,7 +2,10 @@
  "name": "Barbarossa, 22 June 1941",
  "map": "East1941",
  "start": "1941-06-22T03:15",
- "notes": "Army, panzer-group and corps level. Positions are estimates (approx) pending a sourced pass; divisions come next.",
+ "notes": "Army, panzer-group and corps level. Positions and strengths (men, tanks, guns) are estimates (approx) pending a sourced pass; divisions come next. Soviet units start surprised: organisation 0.7, barely dug in.",
+ "surpriseSide": "Soviet",
+ "surpriseOrg": 0.7,
+ "surpriseEntrench": 0.2,
  "formations": [
   {
    "id": "agn",
@@ -97,7 +100,8 @@
    "rank": "General",
    "lon": 22.05,
    "lat": 55.15,
-   "approx": true
+   "approx": true,
+   "tanks": 400
   },
   {
    "id": "k56",
@@ -112,7 +116,10 @@
    "rank": "General",
    "lon": 22.45,
    "lat": 55.02,
-   "approx": true
+   "approx": true,
+   "tanks": 220,
+   "men": 35000,
+   "guns": 140
   },
   {
    "id": "a16",
@@ -222,7 +229,8 @@
    "rank": "General",
    "lon": 23.18,
    "lat": 54.15,
-   "approx": true
+   "approx": true,
+   "tanks": 520
   },
   {
    "id": "k5",
@@ -252,7 +260,8 @@
    "rank": "General",
    "lon": 23.28,
    "lat": 53.98,
-   "approx": true
+   "approx": true,
+   "tanks": 450
   },
   {
    "id": "a9",
@@ -408,7 +417,8 @@
    "rank": "General",
    "lon": 23.15,
    "lat": 52.17,
-   "approx": true
+   "approx": true,
+   "tanks": 420
   },
   {
    "id": "k12",
@@ -438,7 +448,8 @@
    "rank": "General",
    "lon": 23.52,
    "lat": 51.9,
-   "approx": true
+   "approx": true,
+   "tanks": 380
   },
   {
    "id": "k46",
@@ -453,7 +464,10 @@
    "rank": "General",
    "lon": 23.0,
    "lat": 52.08,
-   "approx": true
+   "approx": true,
+   "tanks": 180,
+   "men": 35000,
+   "guns": 140
   },
   {
    "id": "ags",
@@ -548,7 +562,8 @@
    "rank": "General",
    "lon": 23.82,
    "lat": 50.78,
-   "approx": true
+   "approx": true,
+   "tanks": 300
   },
   {
    "id": "k48",
@@ -563,7 +578,8 @@
    "rank": "General",
    "lon": 24.05,
    "lat": 50.55,
-   "approx": true
+   "approx": true,
+   "tanks": 300
   },
   {
    "id": "k14",
@@ -578,7 +594,10 @@
    "rank": "General",
    "lon": 23.4,
    "lat": 50.68,
-   "approx": true
+   "approx": true,
+   "tanks": 150,
+   "men": 35000,
+   "guns": 140
   },
   {
    "id": "a17",
@@ -720,7 +739,9 @@
    "rank": "General",
    "lon": 26.25,
    "lat": 47.62,
-   "approx": true
+   "approx": true,
+   "men": 70000,
+   "guns": 280
   },
   {
    "id": "r4",
@@ -735,7 +756,9 @@
    "rank": "General",
    "lon": 27.8,
    "lat": 46.1,
-   "approx": true
+   "approx": true,
+   "men": 100000,
+   "guns": 400
   },
   {
    "id": "nwf",
@@ -761,7 +784,9 @@
    "rank": "Major General",
    "lon": 22.9,
    "lat": 55.6,
-   "approx": true
+   "approx": true,
+   "men": 60000,
+   "guns": 300
   },
   {
    "id": "mc12",
@@ -776,7 +801,8 @@
    "rank": "Major General",
    "lon": 23.4,
    "lat": 55.9,
-   "approx": true
+   "approx": true,
+   "tanks": 750
   },
   {
    "id": "s11",
@@ -791,7 +817,9 @@
    "rank": "Lieutenant General",
    "lon": 23.7,
    "lat": 54.75,
-   "approx": true
+   "approx": true,
+   "men": 90000,
+   "guns": 450
   },
   {
    "id": "mc3",
@@ -806,7 +834,8 @@
    "rank": "Major General",
    "lon": 24.6,
    "lat": 54.75,
-   "approx": true
+   "approx": true,
+   "tanks": 650
   },
   {
    "id": "s27",
@@ -821,7 +850,9 @@
    "rank": "Major General",
    "lon": 25.2,
    "lat": 57.05,
-   "approx": true
+   "approx": true,
+   "men": 45000,
+   "guns": 225
   },
   {
    "id": "wf",
@@ -847,7 +878,9 @@
    "rank": "Lieutenant General",
    "lon": 24.0,
    "lat": 53.65,
-   "approx": true
+   "approx": true,
+   "men": 50000,
+   "guns": 250
   },
   {
    "id": "mc11",
@@ -862,7 +895,8 @@
    "rank": "Major General",
    "lon": 24.25,
    "lat": 53.35,
-   "approx": true
+   "approx": true,
+   "tanks": 240
   },
   {
    "id": "s10",
@@ -877,7 +911,9 @@
    "rank": "Major General",
    "lon": 23.15,
    "lat": 53.1,
-   "approx": true
+   "approx": true,
+   "men": 90000,
+   "guns": 450
   },
   {
    "id": "mc6",
@@ -892,7 +928,8 @@
    "rank": "Major General",
    "lon": 23.55,
    "lat": 53.0,
-   "approx": true
+   "approx": true,
+   "tanks": 1000
   },
   {
    "id": "mc13",
@@ -907,7 +944,8 @@
    "rank": "Major General",
    "lon": 23.2,
    "lat": 52.75,
-   "approx": true
+   "approx": true,
+   "tanks": 290
   },
   {
    "id": "s4",
@@ -922,7 +960,9 @@
    "rank": "Major General",
    "lon": 24.15,
    "lat": 52.15,
-   "approx": true
+   "approx": true,
+   "men": 55000,
+   "guns": 275
   },
   {
    "id": "mc14",
@@ -937,7 +977,8 @@
    "rank": "Major General",
    "lon": 24.55,
    "lat": 52.25,
-   "approx": true
+   "approx": true,
+   "tanks": 520
   },
   {
    "id": "s13",
@@ -953,7 +994,9 @@
    "lon": 26.0,
    "lat": 53.6,
    "approx": true,
-   "note": "Army headquarters still forming on 22 June."
+   "note": "Army headquarters still forming on 22 June.",
+   "men": 30000,
+   "guns": 150
   },
   {
    "id": "swf",
@@ -979,7 +1022,9 @@
    "rank": "Major General",
    "lon": 24.7,
    "lat": 51.0,
-   "approx": true
+   "approx": true,
+   "men": 80000,
+   "guns": 400
   },
   {
    "id": "mc22",
@@ -994,7 +1039,8 @@
    "rank": "Major General",
    "lon": 26.0,
    "lat": 50.75,
-   "approx": true
+   "approx": true,
+   "tanks": 650
   },
   {
    "id": "s6",
@@ -1009,7 +1055,9 @@
    "rank": "Lieutenant General",
    "lon": 24.35,
    "lat": 50.12,
-   "approx": true
+   "approx": true,
+   "men": 75000,
+   "guns": 375
   },
   {
    "id": "mc4",
@@ -1024,7 +1072,8 @@
    "rank": "Major General",
    "lon": 24.05,
    "lat": 49.75,
-   "approx": true
+   "approx": true,
+   "tanks": 900
   },
   {
    "id": "mc15",
@@ -1039,7 +1088,8 @@
    "rank": "Major General",
    "lon": 25.2,
    "lat": 50.05,
-   "approx": true
+   "approx": true,
+   "tanks": 750
   },
   {
    "id": "s26",
@@ -1054,7 +1104,9 @@
    "rank": "Lieutenant General",
    "lon": 23.3,
    "lat": 49.55,
-   "approx": true
+   "approx": true,
+   "men": 40000,
+   "guns": 200
   },
   {
    "id": "mc8",
@@ -1069,7 +1121,8 @@
    "rank": "Lieutenant General",
    "lon": 23.5,
    "lat": 49.3,
-   "approx": true
+   "approx": true,
+   "tanks": 900
   },
   {
    "id": "s12",
@@ -1084,7 +1137,9 @@
    "rank": "Major General",
    "lon": 24.7,
    "lat": 48.9,
-   "approx": true
+   "approx": true,
+   "men": 80000,
+   "guns": 400
   },
   {
    "id": "mc16",
@@ -1099,7 +1154,8 @@
    "rank": "Major General",
    "lon": 26.6,
    "lat": 48.7,
-   "approx": true
+   "approx": true,
+   "tanks": 600
   },
   {
    "id": "mc9",
@@ -1114,7 +1170,8 @@
    "rank": "Major General",
    "lon": 27.6,
    "lat": 50.6,
-   "approx": true
+   "approx": true,
+   "tanks": 300
   },
   {
    "id": "mc19",
@@ -1129,7 +1186,8 @@
    "rank": "Major General",
    "lon": 28.6,
    "lat": 49.9,
-   "approx": true
+   "approx": true,
+   "tanks": 450
   },
   {
    "id": "s9",
@@ -1144,7 +1202,9 @@
    "lon": 28.6,
    "lat": 47.1,
    "approx": true,
-   "note": "Field force of the Odessa Military District; the Southern Front was formed from it on 25 June."
+   "note": "Field force of the Odessa Military District; the Southern Front was formed from it on 25 June.",
+   "men": 100000,
+   "guns": 500
   },
   {
    "id": "mc2",
@@ -1159,7 +1219,8 @@
    "rank": "Lieutenant General",
    "lon": 28.9,
    "lat": 47.4,
-   "approx": true
+   "approx": true,
+   "tanks": 500
   },
   {
    "id": "nf",
@@ -1186,7 +1247,9 @@
    "rank": "Lieutenant General",
    "lon": 29.0,
    "lat": 60.6,
-   "approx": true
+   "approx": true,
+   "men": 50000,
+   "guns": 250
   },
   {
    "id": "mc1",
@@ -1201,7 +1264,8 @@
    "rank": "Major General",
    "lon": 28.4,
    "lat": 57.9,
-   "approx": true
+   "approx": true,
+   "tanks": 1000
   }
  ]
 }

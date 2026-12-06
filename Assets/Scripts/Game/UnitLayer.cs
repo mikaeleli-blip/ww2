@@ -197,6 +197,7 @@ namespace WW2.Game
             if (Event.current.type == EventType.Repaint) Layout();
 
             DrawOrders();
+            DrawBattles();
             foreach (var it in items)
             {
                 if ((it.Rect.center - it.Anchor).sqrMagnitude > 64f)
@@ -210,6 +211,7 @@ namespace WW2.Game
                 if (it.Plate) DrawPlate(it);
                 else DrawCounter(it);
             }
+            DrawOdds();
         }
 
         static Vector2 ClosestPoint(Rect r, Vector2 p)
@@ -310,13 +312,26 @@ namespace WW2.Game
             float symH = topH - 11, symW = Mathf.Min(sw, symH * 1.58f);
             GUI.DrawTexture(new Rect(sx + (sw - symW) / 2, r.y + 10, symW, symH), CounterArt.Symbol(f.Kind));
 
-            // Bottom: name
+            // Name
             nameStyle.fontSize = f.Echelon >= Echelon.Army ? 12 : 11;
-            GUI.Label(new Rect(r.x + 2, r.y + topH, r.width - 4, r.height - topH - 1), f.ShortName.ToUpperInvariant(), nameStyle);
+            GUI.Label(new Rect(r.x + 2, r.y + topH, r.width - 4, r.height - topH - 7), f.ShortName.ToUpperInvariant(), nameStyle);
 
-            // State pip: amber = in contact, green = moving, grey = blocked
+            // Bars along the bottom: organisation (green→red) over strength (pale)
+            float men, men0, tanks, org;
+            Totals(f, out men, out men0, out tanks, out org);
+            var bar = new Rect(r.x + 3, r.yMax - 7, r.width - 6, 2.5f);
+            Fill(bar, new Color(0, 0, 0, 0.6f));
+            Fill(new Rect(bar.x, bar.y, bar.width * Mathf.Clamp01(org), bar.height), Color.Lerp(new Color(0.9f, 0.25f, 0.15f), new Color(0.45f, 0.85f, 0.35f), org));
+            bar.y += 3;
+            Fill(bar, new Color(0, 0, 0, 0.6f));
+            Fill(new Rect(bar.x, bar.y, bar.width * Mathf.Clamp01(men0 > 0 ? men / men0 : 0), bar.height), new Color(0.85f, 0.83f, 0.76f));
+
+            // State pip: red = retreating, orange (pulsing) = fighting, amber = in contact, green = moving, grey = blocked
             Color? pip = null;
-            if (HasState(f, UnitState.Contact)) pip = new Color(1f, 0.55f, 0.15f);
+            bool pulse = Mathf.Repeat(Time.unscaledTime * 2f, 1f) < 0.6f;
+            if (HasState(f, UnitState.Retreating)) pip = new Color(0.95f, 0.15f, 0.1f);
+            else if (InCombat(f)) pip = pulse ? new Color(1f, 0.45f, 0.05f) : new Color(0.6f, 0.25f, 0.05f);
+            else if (HasState(f, UnitState.Contact)) pip = new Color(1f, 0.75f, 0.2f);
             else if (HasState(f, UnitState.Moving)) pip = new Color(0.45f, 0.9f, 0.4f);
             else if (HasState(f, UnitState.Blocked)) pip = new Color(0.6f, 0.6f, 0.6f);
             if (pip.HasValue)
@@ -330,6 +345,25 @@ namespace WW2.Game
                 var lr = new Rect(r.x - 40, r.yMax + 1, r.width + 80, 14);
                 Shadowed(lr, f.Commander, leaderStyle);
             }
+        }
+
+        static bool InCombat(Formation f)
+        {
+            foreach (var u in f.SelfAndDescendants()) if (u.OnMap && u.InCombat) return true;
+            return false;
+        }
+
+        /// <summary>Sums over the units on the map under f (or f itself). org is the manpower-weighted average.</summary>
+        public static void Totals(Formation f, out float men, out float men0, out float tanks, out float org)
+        {
+            men = men0 = tanks = 0; float ow = 0;
+            foreach (var u in f.SelfAndDescendants())
+            {
+                if (u.Men0 <= 0) continue;
+                men += u.Men; men0 += u.Men0; tanks += u.Tanks;
+                if (u.OnMap) ow += u.Org * u.Men;
+            }
+            org = men > 0 ? ow / men : 0;
         }
 
         /// <summary>A unit, or any unit under a command echelon, is in this state.</summary>
@@ -354,6 +388,57 @@ namespace WW2.Game
             GUI.Label(new Rect(x, r.y + 3, w, 18), f.ShortName.ToUpperInvariant() + "  " + CounterArt.SizeMarker(f.Echelon), plateName);
             string who = string.IsNullOrEmpty(f.Commander) ? "" : (string.IsNullOrEmpty(f.Rank) ? f.Commander : f.Rank + " " + f.Commander);
             GUI.Label(new Rect(x, r.y + 22, w, 16), who, plateLeader);
+        }
+
+        void DrawBattles()
+        {
+            var eng = gc.World.Engagements;
+            if (eng.Count == 0) return;
+            var icon = CounterArt.Battle();
+            float pulse = 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 5f);
+            bool lines = Level == Echelon.Corps;
+            foreach (var e in eng)
+            {
+                var a = Gui(e.Attacker.X, e.Attacker.Y); var d = Gui(e.Defender.X, e.Defender.Y);
+                if (lines) Line(a, d, 2f, new Color(1f, 0.4f, 0.1f, 0.55f));
+                var m = Gui(e.X, e.Y);
+                float sz = 26 * pulse;
+                // Tint: how well the attack is going (red = badly, yellow = even, white = winning)
+                var c = e.Ratio >= 1.5f ? new Color(1f, 0.97f, 0.9f) : e.Ratio >= 1f ? new Color(1f, 0.8f, 0.3f) : new Color(1f, 0.35f, 0.25f);
+                var old = GUI.color; GUI.color = c;
+                GUI.DrawTexture(new Rect(m.x - sz / 2, m.y - sz / 2, sz, sz), icon);
+                GUI.color = old;
+            }
+        }
+
+        GUIStyle oddsStyle;
+
+        void DrawOdds()
+        {
+            if (Selected == null || Hovered == null || Hovered.Side == Selected.Side || Hovered.Side == Side.Neutral) return;
+            float att = 0, def = 0;
+            foreach (var d in Hovered.SelfAndDescendants()) if (d.OnMap) def += gc.World.DefenceValue(d, false);
+            foreach (var a in Selected.SelfAndDescendants())
+            {
+                if (!a.OnMap) continue;
+                Formation best = null; float bd = float.MaxValue;
+                foreach (var d in Hovered.SelfAndDescendants())
+                {
+                    if (!d.OnMap) continue;
+                    float dist = (a.X - d.X) * (a.X - d.X) + (a.Y - d.Y) * (a.Y - d.Y);
+                    if (dist < bd) { bd = dist; best = d; }
+                }
+                int river;
+                if (best != null) att += gc.World.AttackValue(a, best, gc.World.Darkness, out river);
+            }
+            if (def <= 0) return;
+            float odds = att / def;
+            if (oddsStyle == null) oddsStyle = new GUIStyle(nameStyle) { fontSize = 13, alignment = TextAnchor.MiddleLeft };
+            oddsStyle.normal.textColor = odds >= 1.5f ? new Color(0.6f, 1f, 0.5f) : odds >= 1f ? new Color(1f, 0.85f, 0.35f) : new Color(1f, 0.45f, 0.35f);
+            var mp = Event.current.mousePosition;
+            var r = new Rect(mp.x + 16, mp.y + 10, 170, 22);
+            Fill(r, new Color(0, 0, 0, 0.8f));
+            GUI.Label(new Rect(r.x + 8, r.y, r.width - 8, r.height), string.Format("Attack odds {0:0.0} : 1", odds), oddsStyle);
         }
 
         void DrawOrders()

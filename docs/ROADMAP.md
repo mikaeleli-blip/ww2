@@ -14,7 +14,11 @@
 - [ ] Pathfinding (rivers, marshes, roads)
 
 ## M3 — Combat
-- [ ] Engagements, casualties, retreat; frontage, entrenchment, terrain and river modifiers
+- [x] Engagements on men, tanks, guns and organisation; casualties; retreat, stall, trapped, destroyed
+- [x] Frontage, entrenchment, terrain, river, night and air-support modifiers; river crossing delays
+- [x] Counter bars, battle markers, attack-odds preview, unit strength panel, battle log
+- [ ] Balance pass against the historical border battles (needs the division-level OOB)
+- [ ] Artillery support from neighbouring units, reserves committing to breakthroughs
 
 ## M4 — Supply
 - [ ] Railheads, trucks, fuel/ammo; encirclement and surrender

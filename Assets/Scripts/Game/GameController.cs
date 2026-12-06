@@ -60,7 +60,7 @@ namespace WW2.Game
             Debug.Log(string.Format("Loaded {0}: {1} formations, {2} on the map", scenario.name, World.Formations.Count, World.Units.Count));
 
             Clock = new GameClock(World.Start);
-            Clock.Ticked += _ => World.Tick(Clock.Darkness);
+            Clock.Ticked += _ => World.Tick(Clock.Darkness, Clock.Now);
 
             Front = new GameObject("Front").AddComponent<FrontView>();
             Front.Bind(World, Cam);

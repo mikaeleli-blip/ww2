@@ -33,8 +33,19 @@
 - Units take enemy ground within their control radius, except ground an enemy unit is closer to or holding.
 - The frontline is extracted from the grid with marching squares and smoothed. Pockets and bypassed areas show up on their own.
 
+## Combat (v1)
+All numbers live in `Assets/Scripts/Sim/Tuning.cs`.
+- **Who fights**: a unit whose move order points at an enemy in contact attacks it. Holding units defend. Both attacking each other = meeting engagement (no terrain or trench bonus).
+- **Power** = men/1000 + 0.08 × guns + 0.10 × tanks, × nation quality (GER 1.0 … SOV 0.55 in 1941), × √organisation. Attacking tanks count half in forest, marsh and towns.
+- **Attacker modifiers**: night ×0.6, major river ×0.55, minor ×0.85, Luftwaffe air support ×1.25 by day (placeholder until the air war).
+- **Defender modifiers**: terrain (forest/hills ×1.25, marsh ×1.35, towns/wooded hills ×1.5), dug in up to +50%, retreating ×0.6.
+- **Frontage**: corps 30 km, army 70 km. A corps attacking an army meets only the part of it on its sector; several attackers on one defender add up.
+- **Attrition** per 15-min tick from the odds: organisation loss, and casualties in men, tanks and guns that follow it. Calibrated so that at 1:1 the attack wears out in ~14 h and the defender holds, at 2:1 the defender breaks in ~13–18 h, break-even ~1.3:1.
+- **Breaking**: defender below 25% organisation falls back 6–10 km to safe own ground; with no way out it is trapped (−15% men, tanks, guns each time). An attacker below 30% organisation stalls until it recovers to 60%. Below 20% of starting men a unit is destroyed.
+- **Recovery**: organisation recovers when not fighting (fastest at rest); units dig in while holding still (full in ~2.6 days) and lose it when they move.
+- **Scenario surprise**: the Soviet side starts at 70% organisation and barely dug in on 22 June.
+
 ## Coming systems
-- **Combat**: contact → engagement each tick; soft/hard attack, defence, breakthrough, armour, terrain, river crossings, entrenchment, organisation.
 - **Supply**: railheads (and the Soviet gauge change), trucks, fuel and ammo; encirclement and surrender.
 - **Command**: HQ command radius, traits, order delay (slow Soviet command in 1941).
 - **Planning**: front lines, attack arrows, phase lines.

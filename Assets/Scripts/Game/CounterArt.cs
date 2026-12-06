@@ -219,6 +219,30 @@ namespace WW2.Game
             return t;
         }
 
+        static Texture2D battle;
+
+        /// <summary>Crossed swords for battle markers (white, to be tinted).</summary>
+        public static Texture2D Battle()
+        {
+            if (battle != null) return battle;
+            const int N = 40;
+            Func<float, float, float, float, float, float, float, bool> seg = (x, y, ax, ay, bx, by, w) => SegDist(x, y, ax, ay, bx, by) < w / 2;
+            battle = Rasterise(N, N, (x, y) =>
+            {
+                bool blade1 = seg(x, y, 5, 5, 29, 29, 3f), blade2 = seg(x, y, 35, 5, 11, 29, 3f);
+                bool guard1 = seg(x, y, 25, 33, 33, 25, 3f), guard2 = seg(x, y, 7, 25, 15, 33, 3f);
+                bool grip1 = seg(x, y, 29, 29, 35, 35, 3.6f), grip2 = seg(x, y, 11, 29, 5, 35, 3.6f);
+                bool core = blade1 || blade2 || guard1 || guard2 || grip1 || grip2;
+                if (core) return Color.white;
+                // dark outline
+                bool o = seg(x, y, 5, 5, 29, 29, 5.6f) || seg(x, y, 35, 5, 11, 29, 5.6f) || seg(x, y, 25, 33, 33, 25, 5.5f) ||
+                         seg(x, y, 7, 25, 15, 33, 5.5f) || seg(x, y, 29, 29, 35, 35, 6f) || seg(x, y, 11, 29, 5, 35, 6f);
+                return o ? new Color(0, 0, 0, 0.85f) : (Color?)null;
+            });
+            battle.name = "Battle";
+            return battle;
+        }
+
         /// <summary>NATO size marker: XXXXX army group/front, XXXX army, XXX corps, XX division, X brigade.</summary>
         public static string SizeMarker(Echelon e)
         {

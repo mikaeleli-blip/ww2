@@ -9,7 +9,7 @@ namespace WW2.Sim
     /// <summary>What the formation fights with; drives the counter symbol and movement speed.</summary>
     public enum UnitKind { Headquarters, Infantry, Mountain, Cavalry, Motorized, Armoured, Mechanized }
 
-    public enum UnitState { Idle, Moving, Contact, Blocked }
+    public enum UnitState { Idle, Moving, Contact, Blocked, Retreating }
 
     // ---- scenario.json ----
 
@@ -21,6 +21,9 @@ namespace WW2.Sim
         /// <summary>ISO local date-time, e.g. 1941-06-22T03:15.</summary>
         public string start;
         public string notes;
+        /// <summary>Side caught by surprise at the start (e.g. Soviet), and the organisation and entrenchment its units start with.</summary>
+        public string surpriseSide;
+        public float surpriseOrg, surpriseEntrench;
         public FormationDef[] formations;
     }
 
@@ -44,6 +47,8 @@ namespace WW2.Sim
         /// <summary>True when the position (or other data) is an estimate still to be checked against sources.</summary>
         public bool approx;
         public string note;
+        /// <summary>Strength on the day. 0 = use the default for the echelon and kind (see Formation.DefaultStrength).</summary>
+        public int men, tanks, guns;
     }
 
     /// <summary>A formation in play: an army group, front, army, corps or division.</summary>
@@ -66,8 +71,55 @@ namespace WW2.Sim
         public float TargetX, TargetY;
         public bool HasOrder;
         public UnitState State;
-        /// <summary>0..1, placeholder until equipment and manpower are modelled.</summary>
-        public float Strength = 1f;
+        // ---- Combat state ----
+        /// <summary>Kept as floats so small per-tick losses accumulate; show them rounded.</summary>
+        public float Men, Tanks, Guns;
+        public float Men0, Tanks0, Guns0;
+        /// <summary>Organisation 0..1: cohesion and readiness to fight. Falls in combat, recovers out of it.</summary>
+        public float Org = 1f;
+        /// <summary>Dug-in level 0..1. Builds while holding still, lost on moving.</summary>
+        public float Entrench;
+        /// <summary>Combat quality multiplier from doctrine, training and command (see Tuning.Quality).</summary>
+        public float Quality = 1f;
+        /// <summary>Attack worn out: stops attacking below Tuning.ExhaustedOrg until organisation recovers.</summary>
+        public bool Exhausted;
+        public bool Destroyed;
+        /// <summary>Ticks left waiting to cross a major river.</summary>
+        public int CrossingWait;
+        /// <summary>Finished waiting at a river: the next step may cross.</summary>
+        public bool CrossReady;
+        /// <summary>This tick's fighting: enemies attacked and enemies attacking this unit.</summary>
+        public readonly List<Formation> Attacking = new List<Formation>(), AttackedBy = new List<Formation>();
+        public float LastRatio;
+
+        public bool InCombat { get { return Attacking.Count > 0 || AttackedBy.Count > 0; } }
+
+        /// <summary>Manpower as a fraction of the starting strength.</summary>
+        public float Strength { get { return Men0 > 0 ? Men / Men0 : 0f; } }
+
+        /// <summary>Default strength on 22 June 1941 by echelon and kind, used when the scenario gives none.</summary>
+        public static void DefaultStrength(Echelon e, UnitKind k, out int men, out int tanks, out int guns)
+        {
+            switch (e)
+            {
+                case Echelon.Brigade: men = 5000; tanks = k == UnitKind.Armoured ? 60 : 0; guns = 20; return;
+                case Echelon.Division:
+                    if (k == UnitKind.Armoured) { men = 15000; tanks = 180; guns = 40; return; }
+                    if (k == UnitKind.Mechanized) { men = 12000; tanks = 250; guns = 40; return; }
+                    if (k == UnitKind.Motorized) { men = 14000; tanks = 0; guns = 50; return; }
+                    men = 15000; tanks = 0; guns = 60; return;
+                case Echelon.Corps:
+                    if (k == UnitKind.Armoured) { men = 42000; tanks = 300; guns = 120; return; }
+                    if (k == UnitKind.Mechanized) { men = 30000; tanks = 600; guns = 150; return; }
+                    if (k == UnitKind.Motorized) { men = 30000; tanks = 50; guns = 100; return; }
+                    if (k == UnitKind.Mountain) { men = 35000; tanks = 0; guns = 110; return; }
+                    if (k == UnitKind.Cavalry) { men = 20000; tanks = 60; guns = 80; return; }
+                    men = 50000; tanks = 0; guns = 170; return;
+                default:
+                    // Army or army group with its own troops on the map (rifle corps not yet broken out)
+                    men = 80000; tanks = 0; guns = 400; return;
+            }
+        }
 
         /// <summary>Position for display: own position if on the map, else the mean of the subordinate positions.</summary>
         public bool TryGetDisplayPos(out float x, out float y)
@@ -110,6 +162,21 @@ namespace WW2.Sim
                     case Echelon.Division: return 6f;
                     case Echelon.Corps: return 10f;
                     default: return 14f;
+                }
+            }
+        }
+
+        /// <summary>Width of front the formation fights on, km. A corps attacking an army only meets the part of it on its sector.</summary>
+        public float FrontageKm
+        {
+            get
+            {
+                switch (Echelon)
+                {
+                    case Echelon.Brigade: return 6f;
+                    case Echelon.Division: return 12f;
+                    case Echelon.Corps: return 30f;
+                    default: return 70f;
                 }
             }
         }

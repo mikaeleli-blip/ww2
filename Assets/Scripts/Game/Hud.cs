@@ -11,11 +11,12 @@ namespace WW2.Game
     public sealed class Hud : MonoBehaviour
     {
         GameController gc;
-        GUIStyle barText, barTextBold, small, smallCenter, btn, btnOn, help, title, body, link;
+        GUIStyle barText, barTextBold, small, smallCenter, btn, btnOn, help, title, body, link, logLine;
         Texture2D white;
         bool stylesReady;
         bool showHelp;
-        Rect helpRect, panelRect;
+        Rect helpRect, panelRect, logRect;
+        bool logOpen = true;
         Vector2 panelScroll;
 
         static readonly Color Panel = new Color(0.08f, 0.085f, 0.08f, 0.92f);
@@ -45,6 +46,8 @@ namespace WW2.Game
             btnOn.normal.textColor = Accent; btnOn.hover.textColor = Accent;
             link = new GUIStyle(GUI.skin.button) { fontSize = 12, alignment = TextAnchor.MiddleLeft };
             link.normal.textColor = Ink; link.hover.textColor = Accent;
+            logLine = new GUIStyle(GUI.skin.label) { fontSize = 12, richText = true, alignment = TextAnchor.MiddleLeft, clipping = TextClipping.Clip };
+            logLine.normal.textColor = Ink;
             stylesReady = true;
         }
 
@@ -65,13 +68,14 @@ namespace WW2.Game
 
             DrawTopBar();
             DrawSelection();
+            DrawLog();
             DrawCursorInfo(cam);
             DrawScaleBar(cam);
             if (showHelp) DrawHelp();
 
             if (Event.current.type == EventType.Repaint)
                 cam.PointerBlocked = mouse.y < TopH || (showHelp && helpRect.Contains(mouse)) ||
-                                     (gc.Units.Selected != null && panelRect.Contains(mouse));
+                                     (gc.Units.Selected != null && panelRect.Contains(mouse)) || logRect.Contains(mouse);
         }
 
         // ---------- Top bar ----------
@@ -165,6 +169,7 @@ namespace WW2.Game
                 GUILayout.Label(where, small);
             }
             GUILayout.Label("Status: " + StatusText(f), small);
+            DrawStrength(f);
             if (f.Approx) GUILayout.Label("<color=#c8b88a>Position is an estimate, still to be checked against sources.</color>", body);
             if (!string.IsNullOrEmpty(f.Note)) GUILayout.Label(f.Note, body);
 
@@ -185,10 +190,67 @@ namespace WW2.Game
             if (GUILayout.Button("Centre", btn, GUILayout.Width(80)) && f.TryGetDisplayPos(out x, out y)) gc.Cam.LookAt(new Vector2(x, y), gc.Cam.Cam.orthographicSize);
             if (GUILayout.Button("Close", btn, GUILayout.Width(80))) gc.Units.Select(null);
             GUILayout.EndHorizontal();
-            GUILayout.Label("Right-click the map to order a move.", small);
+            GUILayout.Label("Right-click the map to move. Moving into the enemy attacks.", small);
 
             GUILayout.EndScrollView();
             GUILayout.EndArea();
+        }
+
+        void DrawStrength(Formation f)
+        {
+            float men, men0, tanks, org;
+            UnitLayer.Totals(f, out men, out men0, out tanks, out org);
+            if (men0 <= 0) return;
+            float tanks0 = 0, guns = 0, guns0 = 0, ent = 0; int n = 0;
+            foreach (var u in f.SelfAndDescendants())
+            {
+                tanks0 += u.Tanks0; guns += u.Guns; guns0 += u.Guns0;
+                if (u.OnMap) { ent += u.Entrench; n++; }
+            }
+            GUILayout.Space(4);
+            GUILayout.Label(string.Format(CultureInfo.InvariantCulture, "<b>Men</b> {0:#,0} / {1:#,0}   <b>Tanks</b> {2:#,0} / {3:#,0}   <b>Guns</b> {4:#,0}",
+                                          men, men0, tanks, tanks0, guns), body);
+            GUILayout.Label(string.Format(CultureInfo.InvariantCulture, "Organisation {0:0}%   ·   Dug in {1:0}%", org * 100, n > 0 ? ent / n * 100 : 0), small);
+            var r = GUILayoutUtility.GetRect(280, 6);
+            Fill(r, new Color(0, 0, 0, 0.6f));
+            Fill(new Rect(r.x, r.y, r.width * Mathf.Clamp01(org), r.height), Color.Lerp(new Color(0.9f, 0.25f, 0.15f), new Color(0.45f, 0.85f, 0.35f), org));
+
+            foreach (var u in f.SelfAndDescendants())
+            {
+                if (!u.OnMap) continue;
+                string who = u == f ? "" : u.ShortName + ": ";
+                foreach (var e in u.Attacking)
+                    GUILayout.Label(string.Format(CultureInfo.InvariantCulture, "<color=#f0a050>{0}attacking {1} at {2:0.0}:1</color>", who, e.ShortName, u.LastRatio), body);
+                if (u.AttackedBy.Count > 0)
+                {
+                    var names = new System.Collections.Generic.List<string>();
+                    foreach (var a in u.AttackedBy) names.Add(a.ShortName);
+                    GUILayout.Label("<color=#f07060>" + who + "under attack by " + string.Join(", ", names.ToArray()) + "</color>", body);
+                }
+                if (u.Exhausted) GUILayout.Label("<color=#c8b88a>" + who + "attack worn out, recovering</color>", body);
+                if (u.CrossingWait > 0) GUILayout.Label(who + "crossing a river", body);
+            }
+        }
+
+        // ---------- Battle log ----------
+
+        void DrawLog()
+        {
+            var ev = gc.World.Events;
+            const float W = 400;
+            int show = logOpen ? Mathf.Min(8, ev.Count) : 0;
+            float h = 26 + show * 20;
+            logRect = new Rect(Screen.width - W - 10, Screen.height - 58 - h, W, h);
+            Fill(logRect, Panel);
+            if (GUI.Button(new Rect(logRect.x + 6, logRect.y + 4, W - 12, 18), (logOpen ? "▾ " : "▸ ") + "Battle log" + (ev.Count > 0 ? " (" + ev.Count + ")" : ""), link)) logOpen = !logOpen;
+            for (int i = 0; i < show; i++)
+            {
+                var e = ev[ev.Count - 1 - i];
+                string col = e.Side == Side.Axis ? "#c8ccd2" : "#f08070";
+                string line = string.Format(CultureInfo.InvariantCulture, "<color=#9a968a>{0:d MMM HH:mm}</color>  <color={1}>{2}</color>", e.Time, col, e.Text);
+                if (GUI.Button(new Rect(logRect.x + 6, logRect.y + 24 + i * 20, W - 12, 19), line, logLine))
+                    gc.Cam.LookAt(new Vector2(e.X, e.Y), Mathf.Min(gc.Cam.Cam.orthographicSize, 120f));
+            }
         }
 
         static string EchelonText(Formation f)
@@ -220,7 +282,7 @@ namespace WW2.Game
 
         static string StatusText(Formation f)
         {
-            int moving = 0, contact = 0, blocked = 0, units = 0;
+            int moving = 0, contact = 0, blocked = 0, retreating = 0, units = 0;
             foreach (var u in f.SelfAndDescendants())
             {
                 if (!u.OnMap) continue;
@@ -228,13 +290,16 @@ namespace WW2.Game
                 if (u.State == UnitState.Moving) moving++;
                 else if (u.State == UnitState.Contact) contact++;
                 else if (u.State == UnitState.Blocked) blocked++;
+                else if (u.State == UnitState.Retreating) retreating++;
             }
             if (units <= 1)
-                return f.State == UnitState.Moving ? "moving" : f.State == UnitState.Contact ? "in contact" : f.State == UnitState.Blocked ? "blocked (water or neutral ground)" : "holding";
+                return f.State == UnitState.Moving ? "moving" : f.State == UnitState.Contact ? "in contact" : f.State == UnitState.Retreating ? "retreating" :
+                       f.State == UnitState.Blocked ? "blocked (water or neutral ground)" : f.Destroyed ? "destroyed" : "holding";
             string s = units + " units on the map";
             if (moving > 0) s += ", " + moving + " moving";
             if (contact > 0) s += ", " + contact + " in contact";
             if (blocked > 0) s += ", " + blocked + " blocked";
+            if (retreating > 0) s += ", " + retreating + " retreating";
             return s;
         }
 
@@ -300,13 +365,14 @@ namespace WW2.Game
                 "Pause            Space      Speed   1 – 5\n\n" +
                 "<b>Units</b>\n" +
                 "Select           left-click a counter or HQ plate\n" +
-                "Move             right-click the map\n" +
+                "Move / attack    right-click the map (into the enemy = attack)\n" +
+                "Attack odds      hover an enemy with a unit selected\n" +
                 "Halt             Backspace\n" +
                 "Deselect         Esc\n" +
                 "Detail level     Q up,  E down,  R follow zoom\n" +
                 "Leader names     L\n" +
                 "Help             F1";
-            helpRect = new Rect(Screen.width - 380, TopH + 10, 370, 330);
+            helpRect = new Rect(Screen.width - 460, TopH + 10, 450, 350);
             Fill(helpRect, Panel);
             GUI.Label(new Rect(helpRect.x + 12, helpRect.y + 8, helpRect.width - 24, helpRect.height - 16), text, help);
         }
