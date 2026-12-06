@@ -1,0 +1,16 @@
+{
+    "name": "WW2.Game",
+    "rootNamespace": "WW2.Game",
+    "references": [
+        "WW2.Sim"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
